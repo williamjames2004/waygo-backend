@@ -1,5 +1,6 @@
 const bcrypt = require("bcrypt");
 const Passenger = require("../models/Passenger");
+const Reservation = require("../models/Reservation");
 const generateId = require("../utils/generateId");
 
 // Register Passenger
