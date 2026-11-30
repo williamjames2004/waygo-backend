@@ -9,6 +9,7 @@ const {
     getPassengerById,
     loginPassenger,
     updatePassenger,
+    getReservationsByPassengerId,
     deletePassenger
 } = require("../controllers/passengerController");
 
@@ -22,6 +23,7 @@ router.get("/aadhar/:aadhar", getPassengerByAadhar);
 router.get("/id/:passengerId", getPassengerById);
 
 router.post("/login", loginPassenger);
+router.get("/reservations/:passengerId", getReservationsByPassengerId);
 router.put("/:aadhar", updatePassenger);
 router.delete("/:aadhar", deletePassenger);
 

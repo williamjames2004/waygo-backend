@@ -200,6 +200,36 @@ const loginPassenger = async (req, res) => {
   }
 };
 
+// Get Reservations By Passenger ID
+const getReservationsByPassengerId = async (req, res) => {
+  try {
+    const { passengerId } = req.params;
+
+    const reservations = await Reservation.find({
+      passengerId
+    }).sort({ createdAt: -1 });
+
+    if (reservations.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No reservations found for this passenger"
+      });
+    }
+
+    res.json({
+      success: true,
+      count: reservations.length,
+      reservations
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
 
 // Update Passenger By Aadhar
 const updatePassenger = async (req, res) => {
@@ -298,5 +328,6 @@ module.exports = {
   getPassengerById,
   loginPassenger,
   updatePassenger,
+  getReservationsByPassengerId,
   deletePassenger
 };
