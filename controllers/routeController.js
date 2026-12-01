@@ -428,7 +428,7 @@ const updateRoute = async (req, res) => {
       { routeId: req.params.routeId },
       updateData,
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true
       }
     );

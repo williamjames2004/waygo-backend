@@ -95,6 +95,11 @@ const routeSchema = new mongoose.Schema(
       required: true
     },
 
+    currentStop: {
+      type: String,
+      default: null
+    },
+
     status: {
       type: String,
       enum: [
