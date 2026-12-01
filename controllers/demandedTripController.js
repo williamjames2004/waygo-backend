@@ -229,10 +229,47 @@ const assignBusToDemand = async (req, res) => {
   }
 };
 
+const getDemandedTripsByBusstands = async (req, res) => {
+  try {
+    const {
+      startingBusstandId,
+      endingBusstandId
+    } = req.query;
+
+    if (!startingBusstandId || !endingBusstandId) {
+      return res.status(400).json({
+        success: false,
+        message: "Starting and ending bus stand IDs are required"
+      });
+    }
+
+    const demandedTrips = await DemandedTrip.find({
+      startingBusstandId,
+      endingBusstandId
+    }).sort({
+      requestedDate: 1,
+      requestedDepartureTime: 1
+    });
+
+    res.json({
+      success: true,
+      count: demandedTrips.length,
+      demandedTrips
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
 module.exports = {
   getDemandedTrips,
   getDemandedTripById,
   checkDemandStatus,
   updateDemandStatus,
-  assignBusToDemand
+  assignBusToDemand,
+  getDemandedTripsByBusstands
 };

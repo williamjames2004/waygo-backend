@@ -6,7 +6,8 @@ const {
   getDemandedTripById,
   checkDemandStatus,
   updateDemandStatus,
-  assignBusToDemand
+  assignBusToDemand,
+  getDemandedTripsByBusstands
 } = require("../controllers/demandedTripController");
 
 router.get("/", getDemandedTrips);
@@ -18,5 +19,6 @@ router.get("/:demandTripId/status", checkDemandStatus);
 router.put("/:demandTripId/status", updateDemandStatus);
 
 router.put("/:demandTripId/assign-bus", assignBusToDemand);
+router.get("/busstands/search", getDemandedTripsByBusstands);
 
 module.exports = router;
