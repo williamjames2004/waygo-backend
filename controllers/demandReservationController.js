@@ -6,26 +6,17 @@ const generateId = require("../utils/generateId");
 const createDemandReservation = async (req, res) => {
   try {
     const {
+      demandTripId,
       passengerId,
-      startingBusstandId,
-      endingBusstandId,
       startingBusstopId,
       endingBusstopId,
-      requestedDate,
-      requestedDepartureTime,
       passengerCount
     } = req.body;
 
-    if (
-      !passengerId ||
-      !startingBusstandId ||
-      !endingBusstandId ||
-      !requestedDate ||
-      !requestedDepartureTime
-    ) {
+    if (!demandTripId || !passengerId) {
       return res.status(400).json({
         success: false,
-        message: "Required demand details are missing"
+        message: "Demand trip ID and passenger ID are required"
       });
     }
 
@@ -40,6 +31,17 @@ const createDemandReservation = async (req, res) => {
       });
     }
 
+    const demandedTrip = await DemandedTrip.findOne({
+      demandTripId
+    });
+
+    if (!demandedTrip) {
+      return res.status(404).json({
+        success: false,
+        message: "Demanded trip not found"
+      });
+    }
+
     const count = passengerCount || 1;
 
     const demandReservationId = await generateId(
@@ -48,54 +50,19 @@ const createDemandReservation = async (req, res) => {
       8
     );
 
-    const demandReservation =
-      await DemandReservation.create({
-        demandReservationId,
-        passengerId,
-        startingBusstandId,
-        endingBusstandId,
-        startingBusstopId:
-          startingBusstopId || null,
-        endingBusstopId:
-          endingBusstopId || null,
-        requestedDate,
-        requestedDepartureTime,
-        passengerCount: count
-      });
-
-    let demandedTrip = await DemandedTrip.findOne({
-      startingBusstandId,
-      endingBusstandId,
-      requestedDate: {
-        $gte: new Date(requestedDate),
-        $lt: new Date(
-          new Date(requestedDate).getTime() +
-            24 * 60 * 60 * 1000
-        )
-      },
-      requestedDepartureTime
+    const demandReservation = await DemandReservation.create({
+      demandReservationId,
+      demandTripId,
+      passengerId,
+      startingBusstandId: demandedTrip.startingBusstandId,
+      endingBusstandId: demandedTrip.endingBusstandId,
+      startingBusstopId: startingBusstopId || null,
+      endingBusstopId: endingBusstopId || null,
+      passengerCount: count
     });
 
-    if (!demandedTrip) {
-      const demandTripId = await generateId(
-        "demandTrip",
-        "DMDTRIP",
-        6
-      );
-
-      demandedTrip = await DemandedTrip.create({
-        demandTripId,
-        startingBusstandId,
-        endingBusstandId,
-        requestedDate,
-        requestedDepartureTime,
-        totalDemand: count,
-        status: "waiting"
-      });
-    } else {
-      demandedTrip.totalDemand += count;
-      await demandedTrip.save();
-    }
+    demandedTrip.totalDemand += count;
+    await demandedTrip.save();
 
     res.status(201).json({
       success: true,
@@ -103,6 +70,7 @@ const createDemandReservation = async (req, res) => {
       demandReservation,
       demandedTrip
     });
+
   } catch (error) {
     res.status(500).json({
       success: false,

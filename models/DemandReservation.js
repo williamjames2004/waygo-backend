@@ -8,6 +8,11 @@ const demandReservationSchema = new mongoose.Schema(
       required: true
     },
 
+    demandTripId: {
+      type: String,
+      required: true
+    },
+
     passengerId: {
       type: String,
       required: true
@@ -33,16 +38,6 @@ const demandReservationSchema = new mongoose.Schema(
       default: null
     },
 
-    requestedDate: {
-      type: Date,
-      required: true
-    },
-
-    requestedDepartureTime: {
-      type: String,
-      required: true
-    },
-
     passengerCount: {
       type: Number,
       default: 1
@@ -55,22 +50,13 @@ const demandReservationSchema = new mongoose.Schema(
 
     paymentStatus: {
       type: String,
-      enum: [
-        "not_required",
-        "pending",
-        "paid",
-        "failed"
-      ],
+      enum: ["not_required", "pending", "paid", "failed"],
       default: "not_required"
     },
 
     refundStatus: {
       type: String,
-      enum: [
-        "not_required",
-        "pending",
-        "refunded"
-      ],
+      enum: ["not_required", "pending", "refunded"],
       default: "not_required"
     },
 
