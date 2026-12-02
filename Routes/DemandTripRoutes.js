@@ -1,7 +1,9 @@
 const express = require("express");
 const router = express.Router();
+const generateId = require("../utils/generateId");
 
 const {
+  createDemandTrip,
   getDemandedTrips,
   getDemandedTripById,
   checkDemandStatus,
@@ -9,7 +11,7 @@ const {
   assignBusToDemand,
   getDemandedTripsByBusstands
 } = require("../controllers/demandedTripController");
-
+router.post("/", createDemandTrip);
 router.get("/", getDemandedTrips);
 
 router.get("/:demandTripId", getDemandedTripById);

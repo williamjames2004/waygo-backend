@@ -3,6 +3,55 @@ const Bus = require("../models/Bus");
 const DemandReservation =
   require("../models/DemandReservation");
 
+  const createDemandTrip = async (req, res) => {
+  try {
+    const {
+      startingBusstandId,
+      endingBusstandId,
+      requestedDate,
+      requestedDepartureTime
+    } = req.body;
+
+    if (
+      !startingBusstandId ||
+      !endingBusstandId ||
+      !requestedDate ||
+      !requestedDepartureTime
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Required demand trip details are missing"
+      });
+    }
+
+    const demandTripId = await generateId(
+      "demandTrip",
+      "DMDTRIP",
+      6
+    );
+
+    const demandedTrip = await DemandedTrip.create({
+      demandTripId,
+      startingBusstandId,
+      endingBusstandId,
+      requestedDate,
+      requestedDepartureTime
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Demanded trip created successfully",
+      demandedTrip
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
 const getDemandedTrips = async (req, res) => {
   try {
     const filter = {};
@@ -266,6 +315,7 @@ const getDemandedTripsByBusstands = async (req, res) => {
 };
 
 module.exports = {
+  createDemandTrip,
   getDemandedTrips,
   getDemandedTripById,
   checkDemandStatus,
