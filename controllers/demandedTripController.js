@@ -2,6 +2,8 @@ const DemandedTrip = require("../models/DemandTrip");
 const Bus = require("../models/Bus");
 const DemandReservation =
   require("../models/DemandReservation");
+  const generateId = require("../utils/generateId");
+
 
   const createDemandTrip = async (req, res) => {
   try {
