@@ -9,7 +9,7 @@ const {
 } = require("../controllers/OwnerController");
 
 router.post("/", registerOwner);
-router.post("/", loginOwner);
+router.post("/login", loginOwner);
 router.put("/:ownerId", updateOwner);
 router.delete("/:ownerId", deleteOwner);
 
