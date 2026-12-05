@@ -11,6 +11,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // Routes
 const passengerRoutes = require("./Routes/PassengerRoutes");
+const ownerRoutes = require("./Routes/OwnerRoutes");
 const busRoutes = require("./Routes/BusRoutes");
 const driverRoutes = require("./Routes/DriverRoutes");
 const districtRoutes = require("./Routes/DistrictRoutes");
@@ -23,6 +24,7 @@ const demandedTripRoutes = require("./Routes/DemandTripRoutes");
 const paymentRoutes = require("./Routes/PaymentRoutes");
 
 app.use("/api/passengers", passengerRoutes);
+app.use("/api/owners", ownerRoutes);
 app.use("/api/buses", busRoutes);
 app.use("/api/drivers", driverRoutes);
 app.use("/api/districts", districtRoutes);

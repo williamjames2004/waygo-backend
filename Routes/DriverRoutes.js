@@ -4,6 +4,7 @@ const router = express.Router();
 const {
   createDriver,
   getDrivers,
+  getDriversByOwnerId,
   getDriverById,
   updateDriver,
   deleteDriver
@@ -11,6 +12,7 @@ const {
 
 router.post("/", createDriver);
 router.get("/", getDrivers);
+router.get("/owner/:ownerId", getDriversByOwnerId);
 router.get("/:driverId", getDriverById);
 router.put("/:driverId", updateDriver);
 router.delete("/:driverId", deleteDriver);

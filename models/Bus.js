@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const busSchema = new mongoose.Schema(
@@ -11,7 +12,7 @@ const busSchema = new mongoose.Schema(
       type: String,
       required: true
     },
-    ownerName: {
+    ownerId: {
       type: String,
       required: true
     },
@@ -61,9 +62,7 @@ const busSchema = new mongoose.Schema(
       default: "active"
     }
   },
-  {
-    timestamps: true
-  }
+  { timestamps: true }
 );
 
 module.exports = mongoose.model("Bus", busSchema);

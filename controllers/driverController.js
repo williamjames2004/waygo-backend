@@ -1,11 +1,14 @@
 const bcrypt = require("bcrypt");
 const Driver = require("../models/Driver");
 const Bus = require("../models/Bus");
+const Owner = require("../models/Owners");
 const generateId = require("../utils/generateId");
+
 
 const createDriver = async (req, res) => {
   try {
     const {
+      ownerId,
       busId,
       name,
       phone,
@@ -15,12 +18,8 @@ const createDriver = async (req, res) => {
     } = req.body;
 
     if (
-      !busId ||
-      !name ||
-      !phone ||
-      !email ||
-      !password ||
-      !licenceNo
+      !ownerId || !busId || !name || !phone ||
+      !email || !password || !licenceNo
     ) {
       return res.status(400).json({
         success: false,
@@ -28,18 +27,25 @@ const createDriver = async (req, res) => {
       });
     }
 
-    const bus = await Bus.findOne({ busId });
+    const owner = await Owner.findOne({ ownerId });
 
-    if (!bus) {
+    if (!owner) {
       return res.status(404).json({
         success: false,
-        message: "Bus not found"
+        message: "Owner not found"
       });
     }
 
-    const existingDriver = await Driver.findOne({
-      licenceNo
-    });
+    const bus = await Bus.findOne({ busId, ownerId });
+
+    if (!bus) {
+      return res.status(403).json({
+        success: false,
+        message: "This bus does not belong to the owner"
+      });
+    }
+
+    const existingDriver = await Driver.findOne({ licenceNo });
 
     if (existingDriver) {
       return res.status(400).json({
@@ -48,12 +54,7 @@ const createDriver = async (req, res) => {
       });
     }
 
-    const driverId = await generateId(
-      "driver",
-      "DR",
-      4
-    );
-
+    const driverId = await generateId("driver", "DR", 4);
     const passwordHash = await bcrypt.hash(password, 10);
 
     const driver = await Driver.create({
@@ -65,6 +66,9 @@ const createDriver = async (req, res) => {
       passwordHash,
       licenceNo
     });
+
+    owner.drivers.push(driverId);
+    await owner.save();
 
     const responseDriver = driver.toObject();
     delete responseDriver.passwordHash;
@@ -81,6 +85,35 @@ const createDriver = async (req, res) => {
     });
   }
 };
+
+const getDriversByOwnerId = async (req, res) => {
+  try {
+    const buses = await Bus.find({
+      ownerId: req.params.ownerId
+    }).select("busId");
+
+    const busIds = buses.map(bus => bus.busId);
+
+    const drivers = await Driver.find({
+      busId: { $in: busIds }
+    })
+      .select("-passwordHash")
+      .sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      count: drivers.length,
+      drivers
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+
 
 const getDrivers = async (req, res) => {
   try {
@@ -183,7 +216,16 @@ const updateDriver = async (req, res) => {
 
 const deleteDriver = async (req, res) => {
   try {
-    const driver = await Driver.findOneAndDelete({
+    const { ownerId } = req.body;
+
+    if (!ownerId) {
+      return res.status(400).json({
+        success: false,
+        message: "Owner ID is required"
+      });
+    }
+
+    const driver = await Driver.findOne({
       driverId: req.params.driverId
     });
 
@@ -193,6 +235,25 @@ const deleteDriver = async (req, res) => {
         message: "Driver not found"
       });
     }
+
+    const bus = await Bus.findOne({
+      busId: driver.busId,
+      ownerId
+    });
+
+    if (!bus) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not authorized to delete this driver"
+      });
+    }
+
+    await Driver.deleteOne({ driverId: driver.driverId });
+
+    await Owner.updateOne(
+      { ownerId },
+      { $pull: { drivers: driver.driverId } }
+    );
 
     res.json({
       success: true,
@@ -209,6 +270,7 @@ const deleteDriver = async (req, res) => {
 module.exports = {
   createDriver,
   getDrivers,
+  getDriversByOwnerId,
   getDriverById,
   updateDriver,
   deleteDriver
